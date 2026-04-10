@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>职场精神状态评估系统 v2.0</title>
+  <style>
+    /* ===== 基础重置与全局样式 ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: #f0f2f5;
+      color: #333333;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ===== OA系统顶部导航栏 ===== */
+    #oa-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: #1677ff;
+      color: #fff;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 8px;
+    }
+
+    .topbar-logo {
+      font-size: 20px;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== 页面通用容器 ===== */
+    section {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 64px 16px 32px;
+      animation: fadeIn 0.35s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 欢迎页 ===== */
+    #page-welcome {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 48px);
+      padding-top: 48px;
+    }
+
+    .welcome-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      width: 100%;
+    }
+
+    .welcome-emoji {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+
+    .welcome-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1677ff;
+      margin-bottom: 8px;
+    }
+
+    .welcome-subtitle {
+      font-size: 14px;
+      color: #999999;
+      margin-bottom: 24px;
+    }
+
+    .welcome-intro {
+      text-align: left;
+      background: #f7f8fa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.8;
+    }
+
+    .welcome-intro strong {
+      color: #1677ff;
+    }
+
+    .welcome-notice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #fffbe6;
+      border: 1px solid #ffe58f;
+      border-radius: 6px;
+      padding: 10px 16px;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: #ad6800;
+    }
+
+    .notice-icon {
+      font-size: 16px;
+    }
+
+    /* ===== 按钮样式 ===== */
+    .btn-primary {
+      display: inline-block;
+      background: #1677ff;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 40px;
+      border-radius: 8px;
+      min-height: 48px;
+      min-width: 160px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: #4096ff;
+    }
+
+    .btn-primary:active {
+      background: #0958d9;
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      display: inline-block;
+      background: #fff;
+      color: #1677ff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 40px;
+      border-radius: 8px;
+      border: 1px solid #1677ff;
+      min-height: 48px;
+      min-width: 160px;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: #e6f4ff;
+    }
+
+    .btn-secondary:active {
+      background: #bae0ff;
+      transform: scale(0.97);
+    }
+
+    /* ===== 答题页 ===== */
+    #page-question {
+      padding-top: 64px;
+    }
+
+    /* 进度条 */
+    #progress-bar-container {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #999;
+    }
+
+    #progress-percent {
+      font-weight: 600;
+      color: #1677ff;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e8e8e8;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1677ff, #69b1ff);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* 问题卡片 */
+    .question-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #fafafa;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .question-label {
+      font-size: 13px;
+      color: #1677ff;
+      font-weight: 600;
+    }
+
+    .question-number {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .question-body {
+      padding: 24px 18px 16px;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* 选项按钮 */
+    .options-container {
+      padding: 0 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: #f7f8fa;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: #333;
+      min-height: 52px;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: #91caff;
+      background: #e6f4ff;
+    }
+
+    .option-btn:active {
+      border-color: #1677ff;
+      background: #bae0ff;
+      transform: scale(0.98);
+    }
+
+    .option-btn.selected {
+      border-color: #1677ff;
+      background: #e6f4ff;
+    }
+
+    .option-radio {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #d9d9d9;
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color 0.2s;
+    }
+
+    .option-btn:hover .option-radio {
+      border-color: #91caff;
+    }
+
+    .option-btn:active .option-radio,
+    .option-btn.selected .option-radio {
+      border-color: #1677ff;
+    }
+
+    .option-btn.selected .option-radio::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #1677ff;
+    }
+
+    .option-text {
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    /* ===== 加载过渡页 ===== */
+    #page-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 48px);
+      padding-top: 48px;
+    }
+
+    .loading-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 48px 28px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      width: 100%;
+    }
+
+    /* 旋转加载动画 */
+    .loading-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid #e8e8e8;
+      border-top-color: #1677ff;
+      border-radius: 50%;
+      margin: 0 auto 24px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1677ff;
+      margin-bottom: 8px;
+    }
+
+    .loading-subtitle {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 32px;
+    }
+
+    .loading-steps {
+      text-align: left;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #999;
+      transition: color 0.3s;
+    }
+
+    .loading-step.active {
+      color: #333;
+    }
+
+    .loading-step.done {
+      color: #52c41a;
+    }
+
+    .step-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* ===== 结果页 ===== */
+    #page-result {
+      padding-top: 64px;
+      padding-bottom: 48px;
+    }
+
+    .result-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #f6ffed, #e6fffb);
+      border-bottom: 1px solid #b7eb8f;
+    }
+
+    .result-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: #52c41a;
+    }
+
+    .result-date {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .result-body {
+      padding: 32px 24px 24px;
+      text-align: center;
+    }
+
+    .result-emoji {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .result-subtitle {
+      font-size: 15px;
+      color: #999;
+      margin-bottom: 20px;
+    }
+
+    .result-description {
+      text-align: left;
+      background: #f7f8fa;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 14px;
+      color: #555;
+      line-height: 1.8;
+    }
+
+    /* 维度进度条 */
+    .result-dimensions {
+      padding: 20px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dimension-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dimension-label {
+      font-size: 13px;
+      color: #666;
+      width: 90px;
+      flex-shrink: 0;
+    }
+
+    .dimension-bar-track {
+      flex: 1;
+      height: 10px;
+      background: #e8e8e8;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .dimension-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1677ff, #69b1ff);
+      border-radius: 5px;
+      transition: width 0.8s ease-out;
+    }
+
+    .dimension-score {
+      font-size: 12px;
+      color: #999;
+      width: 40px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* 操作按钮区 */
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .result-actions .btn-primary,
+    .result-actions .btn-secondary {
+      flex: 1;
+      max-width: 200px;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    /* ===== 响应式适配 ===== */
+    @media (max-width: 480px) {
+      .welcome-card {
+        padding: 32px 20px;
+      }
+
+      .welcome-emoji {
+        font-size: 48px;
+      }
+
+      .welcome-title {
+        font-size: 20px;
+      }
+
+      .question-text {
+        font-size: 16px;
+      }
+
+      .option-btn {
+        padding: 12px 14px;
+        font-size: 14px;
+        min-height: 48px;
+      }
+
+      .result-title {
+        font-size: 24px;
+      }
+
+      .result-emoji {
+        font-size: 52px;
+      }
+
+      .dimension-label {
+        width: 72px;
+        font-size: 12px;
+      }
+
+      .result-actions {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .result-actions .btn-primary,
+      .result-actions .btn-secondary {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OA系统顶部导航栏 -->
+  <nav id="oa-topbar">
+    <div class="topbar-inner">
+      <span class="topbar-logo">📋</span>
+      <span class="topbar-title">职场精神状态评估系统 v2.0</span>
+    </div>
+  </nav>
+
+  <!-- ====== 页面1：欢迎页 ====== -->
+  <section id="page-welcome">
+    <div class="welcome-card">
+      <div class="welcome-emoji">🏢</div>
+      <h1 class="welcome-title">职场精神状态评估</h1>
+      <p class="welcome-subtitle">—— 一份来自HR部门的灵魂拷问 ——</p>
+      <div class="welcome-intro">
+        <p>本系统将通过 <strong>32 项专业评估</strong>，全方位扫描您的职场精神状态。</p>
+        <p>评估维度包括：能量值、会议态度、社交模式、产出方式。</p>
+        <p>请如实作答，系统将自动生成您的职场人格档案。</p>
+      </div>
+      <div class="welcome-notice">
+        <span class="notice-icon">⚠️</span>
+        <span class="notice-text">本测试纯属娱乐，结果不纳入绩效考核（大概）</span>
+      </div>
+      <button id="btn-start" class="btn-primary">开始评估</button>
+    </div>
+  </section>
+
+  <!-- ====== 页面2：答题页 ====== -->
+  <section id="page-question" style="display: none;">
+    <!-- 进度指示器 -->
+    <div id="progress-bar-container">
+      <div class="progress-info">
+        <span id="progress-text">已完成 0/32 项评估</span>
+        <span id="progress-percent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- 问题卡片 -->
+    <div id="question-card" class="question-card">
+      <div class="question-header">
+        <span class="question-label">评估项目</span>
+        <span id="question-number" class="question-number">第 1/32 题</span>
+      </div>
+      <div class="question-body">
+        <p id="question-text" class="question-text">问题内容将在此显示</p>
+      </div>
+      <div id="options-container" class="options-container">
+        <button class="option-btn" data-index="0">
+          <span class="option-radio"></span>
+          <span class="option-text">选项A</span>
+        </button>
+        <button class="option-btn" data-index="1">
+          <span class="option-radio"></span>
+          <span class="option-text">选项B</span>
+        </button>
+        <button class="option-btn" data-index="2">
+          <span class="option-radio"></span>
+          <span class="option-text">选项C</span>
+        </button>
+        <button class="option-btn" data-index="3">
+          <span class="option-radio"></span>
+          <span class="option-text">选项D</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 页面3：加载过渡页 ====== -->
+  <section id="page-loading" style="display: none;">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <p class="loading-title">审批处理中...</p>
+      <p class="loading-subtitle">正在综合分析您的 32 项评估数据</p>
+      <div class="loading-steps">
+        <div class="loading-step" id="loading-step-1">
+          <span class="step-icon">✅</span>
+          <span class="step-text">数据采集完成</span>
+        </div>
+        <div class="loading-step" id="loading-step-2">
+          <span class="step-icon">⏳</span>
+          <span class="step-text">多维度交叉分析中</span>
+        </div>
+        <div class="loading-step" id="loading-step-3">
+          <span class="step-icon">⏳</span>
+          <span class="step-text">生成人格档案</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 页面4：结果页 ====== -->
+  <section id="page-result" style="display: none;">
+    <div class="result-card">
+      <div class="result-header">
+        <span class="result-badge">✅ 审批通过</span>
+        <span class="result-date" id="result-date">评估日期：--</span>
+      </div>
+      <div class="result-body">
+        <div id="result-emoji" class="result-emoji">🐟</div>
+        <h2 id="result-title" class="result-title">职场人格称号</h2>
+        <p id="result-subtitle" class="result-subtitle">副标题</p>
+        <div id="result-description" class="result-description">
+          <p>搞笑描述将在此显示</p>
+        </div>
+      </div>
+      <div id="result-dimensions" class="result-dimensions">
+        <div class="dimension-item">
+          <span class="dimension-label">能量值 (E)</span>
+          <div class="dimension-bar-track">
+            <div class="dimension-bar-fill" id="dim-bar-E"></div>
+          </div>
+          <span class="dimension-score" id="dim-score-E">0/24</span>
+        </div>
+        <div class="dimension-item">
+          <span class="dimension-label">会议态度 (M)</span>
+          <div class="dimension-bar-track">
+            <div class="dimension-bar-fill" id="dim-bar-M"></div>
+          </div>
+          <span class="dimension-score" id="dim-score-M">0/24</span>
+        </div>
+        <div class="dimension-item">
+          <span class="dimension-label">社交模式 (S)</span>
+          <div class="dimension-bar-track">
+            <div class="dimension-bar-fill" id="dim-bar-S"></div>
+          </div>
+          <span class="dimension-score" id="dim-score-S">0/24</span>
+        </div>
+        <div class="dimension-item">
+          <span class="dimension-label">产出方式 (P)</span>
+          <div class="dimension-bar-track">
+            <div class="dimension-bar-fill" id="dim-bar-P"></div>
+          </div>
+          <span class="dimension-score" id="dim-score-P">0/24</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="result-actions">
+      <button id="btn-save-card" class="btn-primary">💾 保存卡片</button>
+      <button id="btn-restart" class="btn-secondary">🔄 重新测试</button>
+    </div>
+
+    <!-- Canvas 用于卡片渲染 -->
+    <canvas id="card-canvas" width="1080" height="1350" style="display: none;"></canvas>
+  </section>
+
+  <script>
+    // ============================================================
+    // 职场精神状态测试 - 内联核心逻辑 + UI控制器
+    // ============================================================
+
+    // ---- 问题数据 (32道题，每维度8题) ----
+    var QUESTIONS = [
+      // === E维度 - Energy 能量值 (8题) ===
+      { id: 1, dimension: 'E', text: '你的工位上最可能出现的东西是？', options: [
+        { text: '三个屏幕和一杯还没凉的美式', score: 3 },
+        { text: '同事寄存的快递，因为你人缘好', score: 2 },
+        { text: '一盆快死的绿萝和上周的外卖袋', score: 1 },
+        { text: '什么都没有，干净得像没人坐过', score: 0 }
+      ]},
+      { id: 2, dimension: 'E', text: '如果你是一种办公用品，你是？', options: [
+        { text: '永远有电的充电宝', score: 3 },
+        { text: '用了一半的便利贴', score: 2 },
+        { text: '没墨的打印机，但还在假装工作', score: 1 },
+        { text: '已经被拔掉的网线', score: 0 }
+      ]},
+      { id: 3, dimension: 'E', text: '你的微信运动步数主要来源是？', options: [
+        { text: '通勤+健身，日均两万步', score: 3 },
+        { text: '去茶水间和厕所的往返', score: 2 },
+        { text: '在工位上抖腿抖出来的', score: 1 },
+        { text: '步数为0，手机和我一样没动过', score: 0 }
+      ]},
+      { id: 4, dimension: 'E', text: '你的手机闹钟设置是？', options: [
+        { text: '一个闹钟，响了就起', score: 3 },
+        { text: '三个闹钟，间隔5分钟', score: 2 },
+        { text: '十个闹钟，从6点排到8点', score: 1 },
+        { text: '没设闹钟，反正也睡不着/起不来', score: 0 }
+      ]},
+      { id: 5, dimension: 'E', text: '你的外卖备注栏通常写什么？', options: [
+        { text: '不要香菜，少油少盐，谢谢', score: 3 },
+        { text: '多加辣，今天需要刺激', score: 2 },
+        { text: '随便吧，什么都行', score: 1 },
+        { text: '求求你快点送来，我快饿晕了', score: 0 }
+      ]},
+      { id: 6, dimension: 'E', text: '你的电脑开机后第一个打开的是？', options: [
+        { text: '工作软件/IDE/文档', score: 3 },
+        { text: '微信，看看有没有人找', score: 2 },
+        { text: '音乐播放器，先给自己营造氛围', score: 1 },
+        { text: '浏览器，但打开的是购物网站', score: 0 }
+      ]},
+      { id: 7, dimension: 'E', text: '如果给你的精神状态配一首BGM，是？', options: [
+        { text: '《好汉歌》——该出手时就出手', score: 3 },
+        { text: '《平凡之路》——走着走着就习惯了', score: 2 },
+        { text: '《葬花吟》——花谢花飞花满天', score: 1 },
+        { text: 'Windows关机音效', score: 0 }
+      ]},
+      { id: 8, dimension: 'E', text: '你的通勤路上在干什么？', options: [
+        { text: '听播客/背单词，时间不能浪费', score: 3 },
+        { text: '刷朋友圈/短视频，正常消遣', score: 2 },
+        { text: '发呆，眼睛睁着但灵魂不在', score: 1 },
+        { text: '补觉，站着都能睡着', score: 0 }
+      ]},
+      // === M维度 - Meeting 会议态度 (8题) ===
+      { id: 9, dimension: 'M', text: '如果会议室有弹幕，你发的是？', options: [
+        { text: '我有个方案，大家听一下', score: 3 },
+        { text: '说得对说得对（疯狂点头）', score: 2 },
+        { text: '这个会什么时候结束', score: 1 },
+        { text: '人在会议室，魂在外太空', score: 0 }
+      ]},
+      { id: 10, dimension: 'M', text: '你在会议中的坐姿是？', options: [
+        { text: '挺直腰板，随时准备发言', score: 3 },
+        { text: '正常坐着，偶尔记笔记', score: 2 },
+        { text: '越坐越矮，快要滑到桌子下面', score: 1 },
+        { text: '已经和椅子融为一体了', score: 0 }
+      ]},
+      { id: 11, dimension: 'M', text: '领导在会上说"这个谁来跟一下"，你的眼神方向是？', options: [
+        { text: '直视领导：我来', score: 3 },
+        { text: '环顾四周，看看谁接', score: 2 },
+        { text: '低头看手机，假装在记录', score: 1 },
+        { text: '闭眼，如果我看不见他他就看不见我', score: 0 }
+      ]},
+      { id: 12, dimension: 'M', text: '你的会议发言风格更像？', options: [
+        { text: 'TED演讲——有观点有数据有故事', score: 3 },
+        { text: '课堂回答——简短准确不废话', score: 2 },
+        { text: '复读机——我同意前面同事说的', score: 1 },
+        { text: '静音模式——除非被点名否则不出声', score: 0 }
+      ]},
+      { id: 13, dimension: 'M', text: '会议中你的笔记本上画的是？', options: [
+        { text: '思维导图和行动项', score: 3 },
+        { text: '关键词和箭头', score: 2 },
+        { text: '小人打架/抽象涂鸦', score: 1 },
+        { text: '空白的，因为笔记本只是道具', score: 0 }
+      ]},
+      { id: 14, dimension: 'M', text: '你对"会议纪要"的理解是？', options: [
+        { text: '重要的工作文档，必须认真写', score: 3 },
+        { text: '记个大概就行，有争议的地方记清楚', score: 2 },
+        { text: '谁写谁倒霉的东西', score: 1 },
+        { text: '一种都市传说，我从没见过有人真的看', score: 0 }
+      ]},
+      { id: 15, dimension: 'M', text: '如果可以选，你希望会议在哪开？', options: [
+        { text: '会议室，正式高效', score: 3 },
+        { text: '咖啡厅，轻松一点', score: 2 },
+        { text: '微信群里，打字就行', score: 1 },
+        { text: '梦里，这样我还能睡觉', score: 0 }
+      ]},
+      { id: 16, dimension: 'M', text: '你收到会议邀请的第一反应是看什么？', options: [
+        { text: '议题，提前准备', score: 3 },
+        { text: '参会人，看看都有谁', score: 2 },
+        { text: '时长，超过1小时就头疼', score: 1 },
+        { text: '有没有"可选参加"的标签', score: 0 }
+      ]},
+      // === S维度 - Social 社交模式 (8题) ===
+      { id: 17, dimension: 'S', text: '你的微信头像是？', options: [
+        { text: '自拍/生活照，展示真实的我', score: 3 },
+        { text: '风景/宠物/食物，低调但有品', score: 2 },
+        { text: '动漫/表情包，不想被认出来', score: 1 },
+        { text: '系统默认头像，懒得换', score: 0 }
+      ]},
+      { id: 18, dimension: 'S', text: '电梯里只有你和一个不太熟的同事，你会？', options: [
+        { text: '主动搭话，聊聊最近的项目', score: 3 },
+        { text: '微笑点头，然后各看各的手机', score: 2 },
+        { text: '假装在打电话', score: 1 },
+        { text: '走楼梯，虽然是18楼', score: 0 }
+      ]},
+      { id: 19, dimension: 'S', text: '你的朋友圈发布频率是？', options: [
+        { text: '日更选手，生活要分享', score: 3 },
+        { text: '偶尔发，有值得记录的才发', score: 2 },
+        { text: '仅三天可见，而且三天内也没发过', score: 1 },
+        { text: '上次发朋友圈是2019年', score: 0 }
+      ]},
+      { id: 20, dimension: 'S', text: '公司群里发红包了，你？', options: [
+        { text: '抢完还回一个，活跃气氛', score: 3 },
+        { text: '抢了，说声谢谢', score: 2 },
+        { text: '抢了，但不说话', score: 1 },
+        { text: '没抢到，因为消息免打扰', score: 0 }
+      ]},
+      { id: 21, dimension: 'S', text: '你最喜欢的沟通方式是？', options: [
+        { text: '面对面聊，有温度', score: 3 },
+        { text: '打电话，效率高', score: 2 },
+        { text: '发微信，给我思考时间', score: 1 },
+        { text: '发邮件，最好别回复', score: 0 }
+      ]},
+      { id: 22, dimension: 'S', text: '你在公司的存在感更像？', options: [
+        { text: '太阳——走到哪照到哪', score: 3 },
+        { text: '月亮——安静但大家都知道你在', score: 2 },
+        { text: 'WiFi——看不见但断了大家都慌', score: 1 },
+        { text: '暗物质——理论上存在但无法观测', score: 0 }
+      ]},
+      { id: 23, dimension: 'S', text: '同事请你帮忙拍照，你的反应是？', options: [
+        { text: '来来来，我帮你找角度调滤镜', score: 3 },
+        { text: '好的，咔嚓一张搞定', score: 2 },
+        { text: '行吧...但我拍照技术不好哦', score: 1 },
+        { text: '你确定要找我？我连自拍都不会', score: 0 }
+      ]},
+      { id: 24, dimension: 'S', text: '你的午餐社交模式是？', options: [
+        { text: '组局！今天吃什么我来定', score: 3 },
+        { text: '跟着大部队走，去哪吃哪', score: 2 },
+        { text: '自己点外卖，在工位安静吃', score: 1 },
+        { text: '不吃午饭，省下时间午睡', score: 0 }
+      ]},
+      // === P维度 - Productivity 产出方式 (8题) ===
+      { id: 25, dimension: 'P', text: '你的待办清单长什么样？', options: [
+        { text: 'Notion看板，分优先级排得整整齐齐', score: 3 },
+        { text: '便利贴，贴在屏幕边上', score: 2 },
+        { text: '全在脑子里，想起来就做', score: 1 },
+        { text: '什么待办清单？活着就是最大的待办', score: 0 }
+      ]},
+      { id: 26, dimension: 'P', text: '你的文件命名风格是？', options: [
+        { text: '项目名_日期_版本号_v3.2_final', score: 3 },
+        { text: '还算规范，至少能找到', score: 2 },
+        { text: '新建文件夹(2)(3)(4)(最终版)(真的最终版)', score: 1 },
+        { text: 'asdfghjkl.docx', score: 0 }
+      ]},
+      { id: 27, dimension: 'P', text: 'deadline前一天你的状态是？', options: [
+        { text: '已经完成了，在做最后检查', score: 3 },
+        { text: '还剩一点，今晚加个班搞定', score: 2 },
+        { text: '刚开始做，通宵预定', score: 1 },
+        { text: '在想怎么跟领导解释为什么要延期', score: 0 }
+      ]},
+      { id: 28, dimension: 'P', text: '你的工作节奏更像哪种动物？', options: [
+        { text: '蜜蜂——永远在忙，产出稳定', score: 3 },
+        { text: '猫——想干就干，状态好的时候效率极高', score: 2 },
+        { text: '树懒——慢，但最终会到达目的地', score: 1 },
+        { text: '河豚——平时摸鱼，被催了就膨胀', score: 0 }
+      ]},
+      { id: 29, dimension: 'P', text: '你对AI工具的使用态度是？', options: [
+        { text: '深度用户，工作流全面AI化', score: 3 },
+        { text: '偶尔用，帮忙写写邮件总结', score: 2 },
+        { text: '主要用来帮我写周报和请假条', score: 1 },
+        { text: 'AI是我的替身，它上班我摸鱼', score: 0 }
+      ]},
+      { id: 30, dimension: 'P', text: '你的浏览器标签页数量大约是？', options: [
+        { text: '5个以内，用完就关', score: 3 },
+        { text: '10-20个，还算可控', score: 2 },
+        { text: '多到显示不出标题了', score: 1 },
+        { text: '浏览器已经在求我放过它了', score: 0 }
+      ]},
+      { id: 31, dimension: 'P', text: '你的"工作完成度"自评是？', options: [
+        { text: '100%——不但完成还超额', score: 3 },
+        { text: '80%——核心部分搞定了', score: 2 },
+        { text: '60%——及格万岁', score: 1 },
+        { text: '薛定谔的完成——不打开文件就不知道', score: 0 }
+      ]},
+      { id: 32, dimension: 'P', text: '如果工作是一道菜，你做的是？', options: [
+        { text: '满汉全席——色香味俱全', score: 3 },
+        { text: '家常菜——朴实但能吃', score: 2 },
+        { text: '泡面——快速解决问题', score: 1 },
+        { text: '外卖——别人做的我端上来', score: 0 }
+      ]}
+    ];
+
+    // ---- 16种职场人格标签 ----
+    var LABELS = {
+      'HWTE': { code: 'HWTE', title: '赛博牛马', subtitle: '人形永动机·KPI粉碎机', emoji: '🐂', description: '你是传说中的"卷中之卷"——三个屏幕同时开，会议上疯狂输出，工位上堆满了同事寄存的快递因为你人缘好，文件命名规范到可以出教材。你不是在上班，你是在上瘾。建议体检重点关注：颈椎。', color: '#ff6b35' },
+      'HWTF': { code: 'HWTF', title: '职场显眼包', subtitle: '茶水间情报总局局长', emoji: '🦚', description: '你的工位是社交中心，你的微信头像是精修自拍，你在会议上侃侃而谈但笔记本上画的是小人打架。你的文件命名是"新建文件夹(最终版)(真的最终版)"，但没关系，你的价值是让整个部门不那么无聊。', color: '#e91e8c' },
+      'HWIE': { code: 'HWIE', title: '沉默的卷王', subtitle: '降噪耳机结界·生人勿近', emoji: '🐺', description: '你的工位上只有三个屏幕和一杯美式，微信头像是风景照，朋友圈上次更新是2019年。但你的Notion看板整整齐齐，deadline前三天就交活了。你不social，你solo。同事们不敢跟你说话，但都想抄你的文件命名规范。', color: '#6c5ce7' },
+      'HWIF': { code: 'HWIF', title: '精神股东', subtitle: '战略眼光一流·执行力为零', emoji: '🎭', description: '你在会议上是TED演讲级别的存在，对公司战略了如指掌。但你的待办清单全在脑子里，文件命名是asdfghjkl.docx，deadline前一天还在想怎么跟领导解释延期。你的精神状态BGM是《平凡之路》。', color: '#fdcb6e' },
+      'HGTE': { code: 'HGTE', title: '闷声发大财', subtitle: '群里最安静的狠人', emoji: '🥷', description: '你的微信头像是系统默认，朋友圈仅三天可见，会议上从不主动发言。但你的Notion看板比谁都整齐，活永远提前交。你是WiFi型存在——看不见但断了大家都慌。你的口头禅是"搞定了"。', color: '#00b894' },
+      'HGTF': { code: 'HGTF', title: '团建永动机', subtitle: '下班才是真正的上班', emoji: '🎉', description: '你精力旺盛，午餐永远是你组局，红包你抢完还回一个。但你的文件命名是"新建文件夹(2)(3)(4)"，工作节奏像猫——想干就干。你的价值不在于产出，在于让所有人觉得上班还有点意思。', color: '#e17055' },
+      'HGIE': { code: 'HGIE', title: '赛博隐士', subtitle: '请勿打扰·正在创造价值', emoji: '🏔️', description: '你的存在感像暗物质——理论上存在但无法观测。你的工位干净得像没人坐过，但你的代码/文档质量是全组最高的。你最喜欢的沟通方式是发邮件，最好别回复。你是那种年终总结写"独立完成XX项目"的人，因为真的没人帮你。', color: '#0984e3' },
+      'HGIF': { code: 'HGIF', title: '带薪快乐人', subtitle: '精力满满但全用在别处了', emoji: '🔋', description: '你的浏览器标签页多到显示不出标题，但没有一个是工作相关的。你的外卖备注写"多加辣今天需要刺激"，通勤路上刷短视频，到公司第一件事打开购物网站。你不是不能干活，你是选择性不干。你的精神状态BGM是Windows关机音效。', color: '#00cec9' },
+      'LWTE': { code: 'LWTE', title: '脆皮战神', subtitle: '1%电量也要carry全场', emoji: '⚔️', description: '你设了十个闹钟才能起床，通勤路上在补觉，到公司靠美式续命。但你依然在会议上挺直腰板发言，待办清单排得整整齐齐，deadline前就交活了。你是真正的脆皮打工人——随时可能碎，但碎之前一定把活干完。', color: '#d63031' },
+      'LWTF': { code: 'LWTF', title: '职场吉祥物', subtitle: '存在即合理·在场就是贡献', emoji: '🧸', description: '你的精神状态BGM是《葬花吟》，但你还是坚持出席每个会议和团建。你在会议上疯狂点头说"说得对"，午餐跟着大部队走，红包抢了说声谢谢。你的KPI是"活着并且在场"。大家都喜欢你，虽然没人说得清你具体负责什么。', color: '#fab1a0' },
+      'LWIE': { code: 'LWIE', title: '工位幽灵', subtitle: '低电量运行·但从不宕机', emoji: '👻', description: '你的微信头像是动漫角色，朋友圈上次更新是2019年，电梯里遇到同事会假装打电话。但你的文件命名规范到令人发指，代码/文档永远按时提交。你的存在感像WiFi——看不见但断了大家都慌。', color: '#636e72' },
+      'LWIF': { code: 'LWIF', title: '佛系鼠鼠', subtitle: '随缘上班·随缘下班·随缘活着', emoji: '🐭', description: '你的闹钟设了十个但还是起不来，外卖备注写"随便吧什么都行"，待办清单是"活着就是最大的待办"。你在会议上闭眼假装思考，文件命名是asdfghjkl.docx。你是"鼠鼠我啊"的本鼠，但你很快乐，因为你已经放下了一切。', color: '#a29bfe' },
+      'LGTE': { code: 'LGTE', title: '社恐劳模', subtitle: '不说话·用作品说话', emoji: '🤐', description: '你走楼梯上18楼就为了避免在电梯里社交，微信头像是系统默认，最喜欢的沟通方式是发邮件。但你的Notion看板整整齐齐，工作节奏像蜜蜂一样稳定。你是i人中的i人，但你的产出是e人级别的。', color: '#74b9ff' },
+      'LGTF': { code: 'LGTF', title: '快乐摆子', subtitle: '躺平但快乐着·人间清醒', emoji: '😎', description: '你的精神状态BGM是Windows关机音效，deadline前一天才开始做，文件命名是"新建文件夹(2)(3)"。但你午餐永远跟着大部队，红包抢完还回一个，是办公室里笑声最多的人。你的人生哲学是45度——不卷不躺，歪着活。', color: '#ffeaa7' },
+      'LGIE': { code: 'LGIE', title: '透明螺丝钉', subtitle: '低调到老板都忘了你的存在', emoji: '🔩', description: '你的微信头像是系统默认，工位干净得像没人坐过，存在感像暗物质。但你的文件命名规范，代码质量全组最高，只是没人知道。如果你请假一天，整个系统都会出bug，但大家会以为是服务器的问题。', color: '#b2bec3' },
+      'LGIF': { code: 'LGIF', title: '终极摸鱼王', subtitle: '带薪冥想大师·赛博禅修者', emoji: '🐟', description: '你的浏览器标签页多到浏览器在求你放过它，待办清单是"什么待办清单"，工作完成度是薛定谔的——不打开文件就不知道。你的工作节奏像河豚——平时摸鱼，被催了就膨胀。Alt+Tab的速度比光速还快。你不是在摸鱼，你是在进行"非结构化创意思考"。', color: '#4ecdc4' }
+    };
+
+    // ---- AppState 状态管理 ----
+    var AppState = {
+      currentPage: 'welcome',
+      currentQuestionIndex: 0,
+      answers: [],
+      result: null
+    };
+
+    function resetState() {
+      AppState.currentPage = 'welcome';
+      AppState.currentQuestionIndex = 0;
+      AppState.answers = [];
+      AppState.result = null;
+    }
+
+    function recordAnswer(questionIndex, optionIndex) {
+      if (questionIndex < 0 || questionIndex >= QUESTIONS.length) return;
+      if (optionIndex < 0 || optionIndex > 3) return;
+      AppState.answers[questionIndex] = optionIndex;
+      if (questionIndex === AppState.currentQuestionIndex) {
+        AppState.currentQuestionIndex = Math.min(questionIndex + 1, QUESTIONS.length);
+      }
+    }
+
+    function isComplete() {
+      return AppState.answers.length === QUESTIONS.length &&
+        AppState.answers.every(function(a) { return a !== undefined; });
+    }
+
+    function getCurrentQuestion() {
+      if (AppState.currentQuestionIndex >= QUESTIONS.length) return null;
+      return QUESTIONS[AppState.currentQuestionIndex];
+    }
+
+    // ---- 结果生成器 ----
+    function calculateDimensions(answers) {
+      var dims = { E: 0, M: 0, S: 0, P: 0 };
+      for (var i = 0; i < 8; i++) dims.E += QUESTIONS[i].options[answers[i]].score;
+      for (var i = 8; i < 16; i++) dims.M += QUESTIONS[i].options[answers[i]].score;
+      for (var i = 16; i < 24; i++) dims.S += QUESTIONS[i].options[answers[i]].score;
+      for (var i = 24; i < 32; i++) dims.P += QUESTIONS[i].options[answers[i]].score;
+      return dims;
+    }
+
+    function generateResult(answers) {
+      if (!answers || answers.length !== 32) return null;
+      var dims = calculateDimensions(answers);
+      var code =
+        (dims.E >= 12 ? 'H' : 'L') +
+        (dims.M >= 12 ? 'W' : 'G') +
+        (dims.S >= 12 ? 'T' : 'I') +
+        (dims.P >= 12 ? 'E' : 'F');
+      return { label: LABELS[code] || null, dimensions: dims };
+    }
+
+    // ---- UIController ----
+    var pages = ['welcome', 'question', 'loading', 'result'];
+
+    function showPage(pageName) {
+      pages.forEach(function(name) {
+        var el = document.getElementById('page-' + name);
+        if (el) el.style.display = (name === pageName) ? '' : 'none';
+      });
+      AppState.currentPage = pageName;
+    }
+
+    function renderQuestion(question, index, total) {
+      document.getElementById('question-number').textContent = '第 ' + (index + 1) + '/' + total + ' 题';
+      document.getElementById('question-text').textContent = question.text;
+      var optionBtns = document.querySelectorAll('#options-container .option-btn');
+      for (var i = 0; i < optionBtns.length; i++) {
+        optionBtns[i].classList.remove('selected');
+        optionBtns[i].querySelector('.option-text').textContent = question.options[i].text;
+      }
+      updateProgress(index, total);
+    }
+
+    function renderResult(label, dimensions) {
+      document.getElementById('result-emoji').textContent = label.emoji;
+      document.getElementById('result-title').textContent = label.title;
+      document.getElementById('result-subtitle').textContent = label.subtitle;
+      document.getElementById('result-description').innerHTML = '<p>' + label.description + '</p>';
+
+      // 设置日期为中文格式
+      var now = new Date();
+      var dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+      document.getElementById('result-date').textContent = '评估日期：' + dateStr;
+
+      // 维度进度条动画
+      var dimKeys = ['E', 'M', 'S', 'P'];
+      dimKeys.forEach(function(key) {
+        var bar = document.getElementById('dim-bar-' + key);
+        var score = document.getElementById('dim-score-' + key);
+        var val = dimensions[key];
+        score.textContent = val + '/24';
+        // 延迟设置宽度以触发CSS transition动画
+        setTimeout(function() {
+          bar.style.width = (val / 24 * 100) + '%';
+        }, 100);
+      });
+    }
+
+    function updateProgress(current, total) {
+      var pct = Math.round(current / total * 100);
+      document.getElementById('progress-text').textContent = '已完成 ' + current + '/' + total + ' 项评估';
+      document.getElementById('progress-percent').textContent = pct + '%';
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function showLoadingAnimation() {
+      // Reset loading steps
+      var step1 = document.getElementById('loading-step-1');
+      var step2 = document.getElementById('loading-step-2');
+      var step3 = document.getElementById('loading-step-3');
+
+      step1.classList.add('done');
+      step1.querySelector('.step-icon').textContent = '✅';
+      step2.classList.remove('done');
+      step2.classList.add('active');
+      step2.querySelector('.step-icon').textContent = '⏳';
+      step3.classList.remove('done', 'active');
+      step3.querySelector('.step-icon').textContent = '⏳';
+
+      showPage('loading');
+
+      // Step 2 completes at 0.7s
+      setTimeout(function() {
+        step2.classList.remove('active');
+        step2.classList.add('done');
+        step2.querySelector('.step-icon').textContent = '✅';
+        step3.classList.add('active');
+      }, 700);
+
+      // Step 3 completes at 1.4s
+      setTimeout(function() {
+        step3.classList.remove('active');
+        step3.classList.add('done');
+        step3.querySelector('.step-icon').textContent = '✅';
+      }, 1400);
+
+      // Transition to result at 2s
+      setTimeout(function() {
+        var result = generateResult(AppState.answers);
+        if (result && result.label) {
+          AppState.result = result.label;
+          renderResult(result.label, result.dimensions);
+          showPage('result');
+          // Reset dimension bars first then animate
+          ['E', 'M', 'S', 'P'].forEach(function(key) {
+            document.getElementById('dim-bar-' + key).style.width = '0%';
+          });
+          // Re-trigger animation after page is visible
+          setTimeout(function() {
+            renderResult(result.label, result.dimensions);
+          }, 50);
+        }
+      }, 2000);
+    }
+
+    // ---- 卡片渲染器 (CardRenderer) ----
+    var CARD_CONFIG = {
+      width: 1080,
+      height: 1350,
+      padding: 60,
+      backgroundColor: '#f0f2f5',
+      cardBg: '#ffffff',
+      primaryBlue: '#1677ff',
+      approvalGreen: '#52c41a',
+      textPrimary: '#333333',
+      textSecondary: '#999999'
+    };
+
+    function wrapText(ctx, text, x, maxWidth, lineHeight) {
+      var lines = [];
+      var currentLine = '';
+      for (var i = 0; i < text.length; i++) {
+        var testLine = currentLine + text[i];
+        if (ctx.measureText(testLine).width > maxWidth) {
+          lines.push(currentLine);
+          currentLine = text[i];
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function renderCard(label, dimensions) {
+      var canvas = document.getElementById('card-canvas');
+      if (!canvas) return null;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+
+      var W = CARD_CONFIG.width;
+      var H = CARD_CONFIG.height;
+      var P = CARD_CONFIG.padding;
+
+      // 背景
+      ctx.fillStyle = CARD_CONFIG.backgroundColor;
+      ctx.fillRect(0, 0, W, H);
+
+      // 主卡片区域（圆角矩形）
+      var cardX = P;
+      var cardY = P;
+      var cardW = W - P * 2;
+      var cardH = H - P * 2;
+      var radius = 24;
+
+      ctx.fillStyle = CARD_CONFIG.cardBg;
+      ctx.beginPath();
+      ctx.moveTo(cardX + radius, cardY);
+      ctx.lineTo(cardX + cardW - radius, cardY);
+      ctx.quadraticCurveTo(cardX + cardW, cardY, cardX + cardW, cardY + radius);
+      ctx.lineTo(cardX + cardW, cardY + cardH - radius);
+      ctx.quadraticCurveTo(cardX + cardW, cardY + cardH, cardX + cardW - radius, cardY + cardH);
+      ctx.lineTo(cardX + radius, cardY + cardH);
+      ctx.quadraticCurveTo(cardX, cardY + cardH, cardX, cardY + cardH - radius);
+      ctx.lineTo(cardX, cardY + radius);
+      ctx.quadraticCurveTo(cardX, cardY, cardX + radius, cardY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 添加卡片阴影效果
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.08)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 4;
+      ctx.fill();
+      ctx.restore();
+
+      var curY = cardY;
+
+      // 1. OA通知头部
+      var headerH = 72;
+      ctx.fillStyle = '#f6ffed';
+      ctx.beginPath();
+      ctx.moveTo(cardX + radius, curY);
+      ctx.lineTo(cardX + cardW - radius, curY);
+      ctx.quadraticCurveTo(cardX + cardW, curY, cardX + cardW, curY + radius);
+      ctx.lineTo(cardX + cardW, curY + headerH);
+      ctx.lineTo(cardX, curY + headerH);
+      ctx.lineTo(cardX, curY + radius);
+      ctx.quadraticCurveTo(cardX, curY, cardX + radius, curY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 头部底部边线
+      ctx.strokeStyle = '#b7eb8f';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cardX, curY + headerH);
+      ctx.lineTo(cardX + cardW, curY + headerH);
+      ctx.stroke();
+
+      // "审批通过" 标记
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillStyle = CARD_CONFIG.approvalGreen;
+      ctx.textAlign = 'left';
+      ctx.fillText('✅ 审批通过', cardX + 30, curY + 46);
+
+      // 日期
+      var now = new Date();
+      var dateStr = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日';
+      ctx.font = '24px sans-serif';
+      ctx.fillStyle = CARD_CONFIG.textSecondary;
+      ctx.textAlign = 'right';
+      ctx.fillText(dateStr, cardX + cardW - 30, curY + 46);
+
+      curY += headerH + 50;
+
+      // 2. 大号 emoji
+      ctx.font = '120px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label.emoji, W / 2, curY + 100);
+      curY += 140;
+
+      // 3. 职场人格称号
+      ctx.font = 'bold 72px sans-serif';
+      ctx.fillStyle = CARD_CONFIG.textPrimary;
+      ctx.textAlign = 'center';
+      ctx.fillText(label.title, W / 2, curY + 70);
+      curY += 100;
+
+      // 4. 副标题
+      ctx.font = '36px sans-serif';
+      ctx.fillStyle = CARD_CONFIG.textSecondary;
+      ctx.fillText(label.subtitle, W / 2, curY + 30);
+      curY += 60;
+
+      // 5. 搞笑描述（带自动换行）
+      var descPadding = 40;
+      var descX = cardX + descPadding;
+      var descMaxW = cardW - descPadding * 2;
+      ctx.font = '28px sans-serif';
+      ctx.fillStyle = '#555555';
+      ctx.textAlign = 'left';
+
+      // 描述背景
+      var descLines = wrapText(ctx, label.description, descX, descMaxW, 44);
+      var descBlockH = descLines.length * 44 + 40;
+      var descBgY = curY + 10;
+
+      // 圆角描述背景
+      var dr = 12;
+      ctx.fillStyle = '#f7f8fa';
+      ctx.beginPath();
+      ctx.moveTo(descX + dr, descBgY);
+      ctx.lineTo(descX + descMaxW - dr, descBgY);
+      ctx.quadraticCurveTo(descX + descMaxW, descBgY, descX + descMaxW, descBgY + dr);
+      ctx.lineTo(descX + descMaxW, descBgY + descBlockH - dr);
+      ctx.quadraticCurveTo(descX + descMaxW, descBgY + descBlockH, descX + descMaxW - dr, descBgY + descBlockH);
+      ctx.lineTo(descX + dr, descBgY + descBlockH);
+      ctx.quadraticCurveTo(descX, descBgY + descBlockH, descX, descBgY + descBlockH - dr);
+      ctx.lineTo(descX, descBgY + dr);
+      ctx.quadraticCurveTo(descX, descBgY, descX + dr, descBgY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 描述文字
+      ctx.fillStyle = '#555555';
+      ctx.font = '28px sans-serif';
+      for (var i = 0; i < descLines.length; i++) {
+        ctx.fillText(descLines[i], descX + 20, descBgY + 38 + i * 44);
+      }
+      curY = descBgY + descBlockH + 40;
+
+      // 6. 四维度进度条
+      var dimNames = { E: '能量值 (E)', M: '会议态度 (M)', S: '社交模式 (S)', P: '产出方式 (P)' };
+      var dimKeys = ['E', 'M', 'S', 'P'];
+      var barX = cardX + 40;
+      var barMaxW = cardW - 200;
+      var barH = 16;
+
+      dimKeys.forEach(function(key) {
+        var val = dimensions[key];
+        var pct = val / 24;
+
+        // 维度标签
+        ctx.font = '26px sans-serif';
+        ctx.fillStyle = '#666666';
+        ctx.textAlign = 'left';
+        ctx.fillText(dimNames[key], barX, curY + 14);
+
+        // 进度条背景
+        var trackX = barX + 180;
+        var trackW = barMaxW - 180;
+        ctx.fillStyle = '#e8e8e8';
+        ctx.beginPath();
+        ctx.moveTo(trackX + barH / 2, curY);
+        ctx.lineTo(trackX + trackW - barH / 2, curY);
+        ctx.quadraticCurveTo(trackX + trackW, curY, trackX + trackW, curY + barH / 2);
+        ctx.quadraticCurveTo(trackX + trackW, curY + barH, trackX + trackW - barH / 2, curY + barH);
+        ctx.lineTo(trackX + barH / 2, curY + barH);
+        ctx.quadraticCurveTo(trackX, curY + barH, trackX, curY + barH / 2);
+        ctx.quadraticCurveTo(trackX, curY, trackX + barH / 2, curY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 进度条填充
+        var fillW = Math.max(trackW * pct, barH);
+        var gradient = ctx.createLinearGradient(trackX, 0, trackX + fillW, 0);
+        gradient.addColorStop(0, CARD_CONFIG.primaryBlue);
+        gradient.addColorStop(1, '#69b1ff');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(trackX + barH / 2, curY);
+        ctx.lineTo(trackX + fillW - barH / 2, curY);
+        ctx.quadraticCurveTo(trackX + fillW, curY, trackX + fillW, curY + barH / 2);
+        ctx.quadraticCurveTo(trackX + fillW, curY + barH, trackX + fillW - barH / 2, curY + barH);
+        ctx.lineTo(trackX + barH / 2, curY + barH);
+        ctx.quadraticCurveTo(trackX, curY + barH, trackX, curY + barH / 2);
+        ctx.quadraticCurveTo(trackX, curY, trackX + barH / 2, curY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 分数
+        ctx.font = '24px sans-serif';
+        ctx.fillStyle = CARD_CONFIG.textSecondary;
+        ctx.textAlign = 'right';
+        ctx.fillText(val + '/24', cardX + cardW - 40, curY + 14);
+
+        curY += 50;
+      });
+
+      // 7. 底部水印 + 日期
+      curY = cardY + cardH - 50;
+      ctx.font = '22px sans-serif';
+      ctx.fillStyle = '#c0c0c0';
+      ctx.textAlign = 'center';
+      ctx.fillText('职场精神状态评估系统 v2.0 · ' + dateStr, W / 2, curY);
+
+      return canvas;
+    }
+
+    function downloadCard() {
+      var canvas = document.getElementById('card-canvas');
+      if (!canvas) return;
+      try {
+        var dataURL = canvas.toDataURL('image/png');
+        var link = document.createElement('a');
+        var title = (AppState.result && AppState.result.title) ? AppState.result.title : '结果';
+        link.download = '职场人格-' + title + '.png';
+        link.href = dataURL;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {
+        alert('卡片生成失败，请截图分享');
+      }
+    }
+
+    // ---- 事件绑定 ----
+    document.addEventListener('DOMContentLoaded', function() {
+      // Canvas可用性检查
+      (function() {
+        var canvas = document.getElementById('card-canvas');
+        var saveBtn = document.getElementById('btn-save-card');
+        if (!canvas || !canvas.getContext || !canvas.getContext('2d')) {
+          if (saveBtn) saveBtn.style.display = 'none';
+        }
+      })();
+
+      // 保存卡片按钮
+      document.getElementById('btn-save-card').addEventListener('click', function() {
+        if (AppState.result) {
+          var result = generateResult(AppState.answers);
+          if (result && result.label) {
+            renderCard(result.label, result.dimensions);
+            downloadCard();
+          }
+        }
+      });
+
+      // 开始按钮
+      document.getElementById('btn-start').addEventListener('click', function() {
+        resetState();
+        AppState.currentPage = 'question';
+        showPage('question');
+        var q = getCurrentQuestion();
+        if (q) renderQuestion(q, 0, QUESTIONS.length);
+      });
+
+      // 选项点击
+      var optionBtns = document.querySelectorAll('#options-container .option-btn');
+      for (var i = 0; i < optionBtns.length; i++) {
+        (function(btn) {
+          btn.addEventListener('click', function() {
+            var optionIndex = parseInt(btn.getAttribute('data-index'), 10);
+            var currentIndex = AppState.currentQuestionIndex;
+
+            // 视觉反馈：添加selected样式
+            var allBtns = document.querySelectorAll('#options-container .option-btn');
+            for (var j = 0; j < allBtns.length; j++) allBtns[j].classList.remove('selected');
+            btn.classList.add('selected');
+
+            // 记录答案
+            recordAnswer(currentIndex, optionIndex);
+
+            // 短暂延迟后切换到下一题或加载页
+            setTimeout(function() {
+              if (isComplete()) {
+                showLoadingAnimation();
+              } else {
+                var nextQ = getCurrentQuestion();
+                if (nextQ) {
+                  renderQuestion(nextQ, AppState.currentQuestionIndex, QUESTIONS.length);
+                }
+              }
+            }, 250);
+          });
+        })(optionBtns[i]);
+      }
+
+      // 重新测试按钮
+      document.getElementById('btn-restart').addEventListener('click', function() {
+        resetState();
+        // 重置维度条
+        ['E', 'M', 'S', 'P'].forEach(function(key) {
+          document.getElementById('dim-bar-' + key).style.width = '0%';
+          document.getElementById('dim-score-' + key).textContent = '0/24';
+        });
+        showPage('welcome');
+      });
+    });
+  </script>
+</body>
+</html>
